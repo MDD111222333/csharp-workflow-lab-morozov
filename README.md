@@ -143,9 +143,9 @@ dotnet build csharp-workflow-lab.slnx -warnaserror
 Сборка успешно выполнена.
 
 dotnet test csharp-workflow-lab.slnx
-Всего: 21
+Всего: 20
 Сбой: 0
-Успешно: 21
+Успешно: 20
 Пропущено: 0
 ```
 
