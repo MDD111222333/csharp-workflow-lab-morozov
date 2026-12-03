@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/.github/">
+    <File Path=".github/pull_request_template.md" />
+  </Folder>
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/ci.yml" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/GRADING.md" />
+    <File Path="docs/PLAN.md" />
+    <File Path="docs/TOPICS.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/WorkflowLabApp/WorkflowLabApp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WorkflowLabApp.Tests/WorkflowLabApp.Tests.csproj" />
+  </Folder>
+</Solution>

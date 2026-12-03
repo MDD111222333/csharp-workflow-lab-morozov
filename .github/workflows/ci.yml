@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore csharp-workflow-lab.slnx
+
+      - name: Build (warnings as errors)
+        run: dotnet build csharp-workflow-lab.slnx --no-restore --configuration Release -warnaserror
+
+      - name: Test
+        run: dotnet test csharp-workflow-lab.slnx --no-build --configuration Release
