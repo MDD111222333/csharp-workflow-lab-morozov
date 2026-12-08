@@ -1,146 +1,81 @@
 ﻿# Тестирование проекта «Кошелёк»
 
-
-
 ## 1. Цель тестирования
 
-
-
-Цель тестирования — проверить корректность основных операций приложения: работу с денежными суммами, лимитами расходов, хранением данных, репозиторием и формированием отчётов.
-
-
+Цель тестирования — проверить корректность денежных операций, лимитов расходов, хранения данных, репозитория и формирования отчётов.
 
 Для тестирования используется xUnit.
 
-
-
 ## 2. Классы эквивалентности
 
+| Область | Класс входных данных | Ожидаемый результат | Тест |
+|---|---|---|---|
+| Денежная сумма | Положительная сумма | Объект Money создаётся | MoneyTests.Add_SameCurrency_ReturnsSum |
+| Денежная сумма | Отрицательная сумма | InvalidMoneyException | MoneyTests.Constructor_NegativeAmount_Throws |
+| Денежная сумма | Нулевая сумма | InvalidMoneyException | MoneyTests.Constructor_ZeroAmount_Throws |
+| Денежная сумма | Сумма, округляемая до нуля | InvalidMoneyException | MoneyTests.Constructor_SmallAmountRoundedToZero_Throws |
+| Валюта | Пустая строка или пробелы | ArgumentException | MoneyTests.Constructor_EmptyCurrency_Throws |
+| Валюта | Код короче 3 или длиннее 5 символов | InvalidMoneyException | MoneyTests.Constructor_InvalidCurrencyLength_Throws |
+| Денежные операции | Одинаковые валюты | Операция выполняется | MoneyTests.Add_SameCurrency_ReturnsSum |
+| Денежные операции | Разные валюты | CurrencyMismatchException | MoneyTests.Add_DifferentCurrencies_Throws |
+| Денежные операции | Неотрицательный результат вычитания | Возвращается результат | MoneyTests.Subtract_ProducesExpectedAmount |
+| Денежные операции | Отрицательный результат вычитания | InvalidMoneyException | MoneyTests.Subtract_ResultBelowZero_Throws |
+| Лимит расходов | Корректные категория, сумма и валюта | Лимит создаётся | ExpenseLimitTests.Constructor_ValidValues_CreatesLimit |
+| Лимит расходов | Некорректная сумма или валюта | Проверка через Money | MoneyTests.Constructor_NegativeAmount_Throws; MoneyTests.Constructor_ZeroAmount_Throws; MoneyTests.Constructor_EmptyCurrency_Throws; MoneyTests.Constructor_InvalidCurrencyLength_Throws |
+| Период отчёта | Начало раньше окончания | Выполняется фильтрация | ReportServiceTests.GetTransactionsByPeriod_ReturnsMatchingTransactions |
+| Период отчёта | Начало позже окончания | ArgumentException | ReportServiceTests.GetTransactions_StartAfterEnd_ThrowsArgumentException |
+| JSON-хранилище | Корректный файл | Данные загружаются | JsonWalletStorageTests.SaveAndLoad_RestoresTransactions |
+| JSON-хранилище | Пустой файл | Пустые коллекции | JsonWalletStorageTests.Load_EmptyFile_ReturnsEmptyCollections |
+| JSON-хранилище | Некорректный JSON | InvalidDataException | JsonWalletStorageTests.Load_InvalidJson_ThrowsInvalidDataException |
 
-
-| Область | Класс входных данных | Ожидаемый результат |
-
-|---|---|---|
-
-| Денежная сумма | Положительная сумма | Объект `Money` создаётся |
-
-| Денежная сумма | Нулевая или отрицательная сумма | Выбрасывается `InvalidMoneyException` |
-
-| Денежная сумма | Сумма, округляемая до нуля | Выбрасывается `InvalidMoneyException` |
-
-| Валюта | Пустая строка или строка из пробелов | Выбрасывается исключение |
-
-| Валюта | Код длиной менее 3 или более 5 символов | Выбрасывается `InvalidMoneyException` |
-
-| Денежные операции | Одинаковые валюты | Арифметическая операция выполняется |
-
-| Денежные операции | Разные валюты | Выбрасывается `CurrencyMismatchException` |
-
-| Лимит расходов | Положительная сумма после округления | Лимит создаётся |
-
-| Лимит расходов | Нулевая, отрицательная сумма или сумма после округления до нуля | Выбрасывается `InvalidMoneyException` |
-
-| Период отчёта | Начало периода раньше или равно окончанию | Выполняется фильтрация |
-
-| Период отчёта | Начало периода позже окончания | Выбрасывается `ArgumentException` |
-
-| JSON-хранилище | Корректный файл | Данные загружаются |
-
-| JSON-хранилище | Пустой файл | Возвращаются пустые коллекции |
-
-| JSON-хранилище | Некорректный JSON | Выбрасывается `InvalidDataException` |
-
-
+Примечание: ExpenseLimit использует Money для проверки суммы и валюты. Поэтому повторные тесты одинаковых правил в ExpenseLimitTests не требуются.
 
 ## 3. Граничные значения
 
-
-
-| Проверка | Значения | Ожидаемый результат |
-
-|---|---|---|
-
-| Округление суммы | `10.124`, `10.125`, `10.126` | `10.12`, `10.12`, `10.13` |
-
-| Сумма после округления | `0.004` | Выбрасывается `InvalidMoneyException` |
-
-| Округление лимита | `100.124`, `100.125`, `100.126` | `100.12`, `100.12`, `100.13` |
-
-| Лимит расходов | Расходы равны лимиту | Событие не возникает |
-
-| Лимит расходов | Расходы превышают лимит | Возникает событие |
-
-| Период отчёта | Операция точно на начальной или конечной дате | Операция включается |
-
-| Период отчёта | Начальная и конечная даты совпадают | Включаются операции этой даты |
-
-
+| Проверка | Значения | Ожидаемый результат | Тест |
+|---|---|---|---|
+| Округление суммы | 10.124, 10.125, 10.126 | 10.12, 10.12, 10.13 | MoneyTests.Constructor_RoundsAmountToTwoDecimalPlaces |
+| Сумма после округления | 0.004 | InvalidMoneyException | MoneyTests.Constructor_SmallAmountRoundedToZero_Throws |
+| Нулевая и отрицательная сумма | 0, -1 | InvalidMoneyException | MoneyTests.Constructor_ZeroAmount_Throws; MoneyTests.Constructor_NegativeAmount_Throws |
+| Длина валютного кода | RU, RUBLES | InvalidMoneyException | MoneyTests.Constructor_InvalidCurrencyLength_Throws |
+| Расходы равны лимиту | Ровно сумма лимита | Событие не возникает | WalletServiceTests.AddExpense_ExactlyAtLimit_DoesNotRaiseEvent |
+| Расходы превышают лимит | Сумма больше лимита | Возникает событие | WalletServiceTests.AddExpense_ExceedsLimit_RaisesEvent |
+| Несколько расходов | Общая сумма превышает лимит | Возникает событие | WalletServiceTests.AddExpenses_TotalExceedsLimit_RaisesEvent |
+| Границы периода | Операция на начальной или конечной дате | Операция включается | ReportServiceTests.GetTransactionsByPeriod_IncludesPeriodBoundaries |
+| Одинаковые даты периода | Начальная дата равна конечной | Включаются операции этой даты | ReportServiceTests.GetTransactions_SameStartAndEnd_IncludesOnlyTransactionsOnDate |
 
 ## 4. Проверка исключений
 
-
-
-Проверяются следующие ситуации:
-
-
-
-- Создание денежной суммы с недопустимым значением.
-
-- Выполнение арифметики с разными валютами.
-
-- Вычитание суммы, превышающей исходное значение.
-
-- Создание лимита с недопустимой суммой.
-
-- Использование объекта после вызова `Dispose`.
-
-- Загрузка некорректного JSON.
-
-- Передача неверного периода отчёта.
-
-
+- Отрицательная и нулевая сумма: MoneyTests.Constructor_NegativeAmount_Throws; MoneyTests.Constructor_ZeroAmount_Throws.
+- Сумма после округления до нуля: MoneyTests.Constructor_SmallAmountRoundedToZero_Throws.
+- Некорректная валюта: MoneyTests.Constructor_EmptyCurrency_Throws; MoneyTests.Constructor_InvalidCurrencyLength_Throws.
+- Разные валюты при сложении: MoneyTests.Add_DifferentCurrencies_Throws.
+- Отрицательный результат вычитания: MoneyTests.Subtract_ResultBelowZero_Throws.
+- Использование хранилища после Dispose: JsonWalletStorageTests.Save_AfterDispose_ThrowsObjectDisposedException; JsonWalletStorageTests.Load_AfterDispose_ThrowsObjectDisposedException.
+- Использование журнала после Dispose: WalletJournalTests.Write_AfterDispose_ThrowsObjectDisposedException.
+- Некорректный JSON: JsonWalletStorageTests.Load_InvalidJson_ThrowsInvalidDataException.
+- Неверный период отчёта: ReportServiceTests.GetTransactions_StartAfterEnd_ThrowsArgumentException.
+- Пустое сообщение журнала: WalletJournalTests.Write_EmptyMessage_ThrowsArgumentException.
 
 ## 5. Проверка основных возможностей
 
-
-
-Дополнительно проверяются:
-
-
-
-- Добавление и поиск объектов в репозитории.
-
-- Поиск объектов по условию.
-
-- Проверка дублирования идентификаторов.
-
-- Срабатывание события при превышении лимита расходов.
-
-- Игнорирование доходов при проверке лимита расходов.
-
-- Фильтрация операций по периоду.
-
-- Группировка расходов по категориям.
-
-- Сохранение и восстановление данных из JSON.
-
-- Запись сообщений в журнал.
-
-- Освобождение файловых ресурсов через `IDisposable`.
-
-
+- Добавление и поиск в репозитории: RepositoryTests.Add_AndFindById_ReturnsSameEntity; RepositoryTests.FindById_NonExistingId_ReturnsNull.
+- Поиск по условию: RepositoryTests.Find_AppliesPredicate.
+- Проверка повторяющихся идентификаторов: RepositoryTests.Add_DuplicateId_Throws.
+- Создание транзакции: TransactionTests.Constructor_CreatesUniqueIdAndTrimsDescription.
+- Сохранение лимита: WalletServiceTests.SetLimit_StoresLimit.
+- Проверка превышения лимита: WalletServiceTests.AddExpense_ExceedsLimit_RaisesEvent.
+- Игнорирование доходов при проверке лимита: WalletServiceTests.AddIncome_DoesNotRaiseExpenseLimitEvent.
+- Проверка категории и валюты: WalletServiceTests.AddExpense_DifferentCategory_DoesNotAffectLimit; WalletServiceTests.AddExpense_DifferentCurrency_DoesNotAffectLimit.
+- Фильтрация операций: ReportServiceTests.GetTransactionsByPeriod_ReturnsMatchingTransactions; ReportServiceTests.GetTransactions_ExcludesTransactionsOutsidePeriod.
+- Группировка расходов: ReportServiceTests.GroupByCategory_ReturnsCorrectTotals.
+- Финансовая сводка: ReportServiceTests.GetSummary_CalculatesIncomeExpensesAndBalance.
+- Сохранение и восстановление JSON: JsonWalletStorageTests.SaveAndLoad_RestoresTransactions.
+- Запись сообщений в журнал: WalletJournalTests.Write_SavesMessageToFile.
+- Повторный Dispose: JsonWalletStorageTests.Dispose_CanBeCalledMoreThanOnce.
 
 ## 6. Запуск тестов
 
+Из корневой папки решения выполнить команду:
 
-
-Из корневой папки решения выполнить:
-
-
-
-```powershell
-
-dotnet test csharp-workflow-lab.slnx
-
-
-```
+    dotnet test csharp-workflow-lab.slnx
