@@ -13,6 +13,7 @@ public readonly struct Money : IEquatable<Money>
         Currency = currency.Trim().ToUpperInvariant();
         if (Currency.Length is < 3 or > 5) throw new InvalidMoneyException("Код валюты должен содержать от 3 до 5 символов.");
         Amount = decimal.Round(amount, 2, MidpointRounding.ToEven);
+	if (Amount <= 0) throw new InvalidMoneyException("Сумма после округления должна быть больше нуля.");
     }
 
     private Money(decimal amount, string currency, bool allowZero)

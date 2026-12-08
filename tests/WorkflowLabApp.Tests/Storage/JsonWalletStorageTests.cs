@@ -50,4 +50,67 @@ public class JsonWalletStorageTests
         }
         finally { if (File.Exists(path)) File.Delete(path); }
     }
+
+[Fact]
+public void Load_EmptyFile_ReturnsEmptyCollections()
+{
+    var path = Path.Combine(
+        Path.GetTempPath(), $"wallet-{Guid.NewGuid():N}.json");
+
+    try
+    {
+        using var storage = new JsonWalletStorage(path);
+
+        var data = storage.Load();
+
+        Assert.Empty(data.Transactions);
+        Assert.Empty(data.Limits);
+    }
+    finally
+    {
+        if (File.Exists(path))
+            File.Delete(path);
+    }
+}
+
+[Fact]
+public void Load_InvalidJson_ThrowsInvalidDataException()
+{
+    var path = Path.Combine(
+        Path.GetTempPath(), $"wallet-{Guid.NewGuid():N}.json");
+
+    try
+    {
+        File.WriteAllText(path, "{ invalid json }");
+
+        using var storage = new JsonWalletStorage(path);
+
+        Assert.Throws<InvalidDataException>(() => storage.Load());
+    }
+    finally
+    {
+        if (File.Exists(path))
+            File.Delete(path);
+    }
+}
+
+[Fact]
+public void Load_AfterDispose_ThrowsObjectDisposedException()
+{
+    var path = Path.Combine(
+        Path.GetTempPath(), $"wallet-{Guid.NewGuid():N}.json");
+
+    try
+    {
+        var storage = new JsonWalletStorage(path);
+        storage.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => storage.Load());
+    }
+    finally
+    {
+        if (File.Exists(path))
+            File.Delete(path);
+    }
+}
 }

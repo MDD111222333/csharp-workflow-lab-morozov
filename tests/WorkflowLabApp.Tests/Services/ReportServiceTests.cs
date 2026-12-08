@@ -51,4 +51,50 @@ public class ReportServiceTests
         Assert.Equal(35m, summary.Expenses);
         Assert.Equal(65m, summary.Balance);
     }
+
+[Fact]
+public void GetTransactions_ExcludesTransactionsOutsidePeriod()
+{
+    var from = new DateTime(2026, 4, 10);
+    var to = new DateTime(2026, 4, 20);
+
+    var service = new ReportService([
+        Tx(10, TransactionType.Expense, Category.Food, from.AddDays(-1)),
+        Tx(20, TransactionType.Expense, Category.Food, from.AddDays(1)),
+        Tx(30, TransactionType.Expense, Category.Food, to.AddDays(1))
+    ]);
+
+    var result = service.GetTransactions(from, to);
+
+    Assert.Single(result);
+    Assert.Equal(20m, result.First().Money.Amount);
+}
+
+[Fact]
+public void GetTransactions_SameStartAndEnd_IncludesOnlyTransactionsOnDate()
+{
+    var date = new DateTime(2026, 5, 15);
+
+    var service = new ReportService([
+        Tx(10, TransactionType.Expense, Category.Food, date.AddDays(-1)),
+        Tx(20, TransactionType.Expense, Category.Food, date),
+        Tx(30, TransactionType.Expense, Category.Food, date.AddDays(1))
+    ]);
+
+    var result = service.GetTransactions(date, date);
+
+    var transaction = Assert.Single(result);
+    Assert.Equal(20m, transaction.Money.Amount);
+}
+
+[Fact]
+public void GetTransactions_StartAfterEnd_ThrowsArgumentException()
+{
+    var from = new DateTime(2026, 6, 20);
+    var to = new DateTime(2026, 6, 10);
+
+    var service = new ReportService([]);
+
+    Assert.Throws<ArgumentException>(() => service.GetTransactions(from, to));
+}
 }
