@@ -1,5 +1,4 @@
-using WorkflowLabApp.Exceptions;
-namespace WorkflowLabApp.Domain;
+﻿namespace WorkflowLabApp.Domain;
 
 public sealed record ExpenseLimit
 {
@@ -9,10 +8,10 @@ public sealed record ExpenseLimit
 
     public ExpenseLimit(Category category, string currency, decimal amount)
     {
-        if (amount <= 0) throw new InvalidMoneyException("Лимит должен быть больше нуля.");
-        ArgumentException.ThrowIfNullOrWhiteSpace(currency);
+        var money = new Money(amount, currency);
+
         Category = category;
-        Currency = currency.Trim().ToUpperInvariant();
-        Amount = decimal.Round(amount, 2, MidpointRounding.ToEven);
+        Currency = money.Currency;
+        Amount = money.Amount;
     }
 }

@@ -32,4 +32,14 @@ public class RepositoryTests
         repository.Add(first);
         Assert.Throws<InvalidOperationException>(() => repository.Add(second));
     }
+
+[Fact]
+public void FindById_NonExistingId_ReturnsNull()
+{
+    var repository = new InMemoryRepository<Transaction>();
+
+    var result = repository.FindById(Guid.NewGuid());
+
+    Assert.Null(result);
+}
 }
